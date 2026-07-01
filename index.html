@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipelineView — CI/CD Status Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo-mark">◆</span>
+      <span class="logo-text">PipelineView</span>
+    </div>
+    <div class="topbar-right">
+      <span class="repo-pill">📦 fastapi-pipeline</span>
+      <span class="branch-pill">⎇ main</span>
+    </div>
+  </header>
+
+  <main class="dashboard">
+
+    <!-- ===== HERO / RUN CONTROL ===== -->
+    <section class="run-control">
+      <div class="run-control-text">
+        <h1>Pipeline Run</h1>
+        <p id="run-subtitle" class="run-subtitle">Idle — waiting to trigger a run</p>
+      </div>
+      <button id="trigger-btn" class="trigger-btn">
+        <span class="trigger-icon">▶</span> Run Pipeline
+      </button>
+    </section>
+
+    <!-- ===== STAGE STRIP (the signature element) ===== -->
+    <section class="stage-strip" id="stage-strip" aria-label="Pipeline stages">
+      <!-- Stage nodes are injected by JavaScript -->
+    </section>
+
+    <!-- ===== LOWER GRID: LOGS + HISTORY ===== -->
+    <section class="lower-grid">
+
+      <!-- LIVE LOG TERMINAL -->
+      <div class="panel log-panel">
+        <div class="panel-header">
+          <span class="panel-title">Build Log</span>
+          <span class="panel-dot" id="log-status-dot"></span>
+        </div>
+        <div class="terminal" id="terminal">
+          <p class="terminal-line muted">Waiting for run to start…</p>
+        </div>
+      </div>
+
+      <!-- RUN HISTORY -->
+      <div class="panel history-panel">
+        <div class="panel-header">
+          <span class="panel-title">Recent Runs</span>
+        </div>
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Commit</th>
+              <th>Duration</th>
+              <th>When</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <!-- Rows injected by JavaScript -->
+          </tbody>
+        </table>
+        <p id="history-empty" class="history-empty">No runs yet. Trigger one above.</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Simulated CI/CD dashboard · Built with HTML, CSS &amp; JavaScript · Deployed on Vercel</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

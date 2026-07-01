@@ -1,0 +1,506 @@
+/* ===================================================================
+   DESIGN TOKENS — change these and the whole theme updates
+   =================================================================== */
+:root {
+  /* Surfaces */
+  --bg: #0D1117;
+  --surface: #161B22;
+  --surface-raised: #1C2129;
+  --border: #30363D;
+
+  /* Text */
+  --text-primary: #E6EDF3;
+  --text-muted: #8B949E;
+
+  /* Status colors */
+  --success: #39D353;
+  --success-dim: rgba(57, 211, 83, 0.12);
+  --fail: #F78166;
+  --fail-dim: rgba(247, 129, 102, 0.12);
+  --running: #D29922;
+  --running-dim: rgba(210, 153, 34, 0.14);
+  --pending: #6E7681;
+  --pending-dim: rgba(110, 118, 129, 0.12);
+
+  /* Type */
+  --font-ui: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* Spacing scale */
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 20px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+
+  --radius: 8px;
+}
+
+/* ===================================================================
+   RESET + BASE
+   =================================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* subtle dot-grid texture so the background isn't a flat void */
+body {
+  background-image: radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ===================================================================
+   TOP BAR
+   =================================================================== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-md) var(--space-xl);
+  border-bottom: 1px solid var(--border);
+  background: rgba(13, 17, 23, 0.85);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.logo-mark {
+  color: var(--success);
+  font-size: 18px;
+}
+
+.logo-text {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.topbar-right {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.repo-pill, .branch-pill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* ===================================================================
+   MAIN DASHBOARD LAYOUT
+   =================================================================== */
+.dashboard {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* ===================================================================
+   RUN CONTROL (hero)
+   =================================================================== */
+.run-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.run-control h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.run-subtitle {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+}
+
+.trigger-btn {
+  background: var(--success);
+  color: #04190A;
+  border: none;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px 22px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trigger-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(57, 211, 83, 0.25);
+}
+
+.trigger-btn:active {
+  transform: translateY(0);
+}
+
+.trigger-btn:disabled {
+  background: var(--pending);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.trigger-icon {
+  font-size: 11px;
+}
+
+/* ===================================================================
+   STAGE STRIP — the signature element
+   =================================================================== */
+.stage-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.stage-node {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.stage-node + .stage-node {
+  margin-left: var(--space-md);
+}
+
+/* connector line between stages */
+.stage-node:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--space-md) - 1px);
+  width: var(--space-md);
+  height: 2px;
+  background: var(--border);
+  z-index: 1;
+  transition: background 0.3s ease;
+}
+
+.stage-node.connector-active:not(:last-child)::after {
+  background: var(--success);
+}
+
+.stage-icon-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stage-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  background: var(--pending-dim);
+  color: var(--pending);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.stage-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.stage-status-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Status states for stage nodes */
+.stage-node.state-running {
+  border-color: var(--running);
+  background: var(--running-dim);
+}
+.stage-node.state-running .stage-icon {
+  background: var(--running);
+  color: #1a1300;
+}
+.stage-node.state-running .stage-status-label {
+  color: var(--running);
+}
+
+.stage-node.state-success {
+  border-color: var(--success);
+}
+.stage-node.state-success .stage-icon {
+  background: var(--success);
+  color: #04190A;
+}
+.stage-node.state-success .stage-status-label {
+  color: var(--success);
+}
+
+.stage-node.state-failed {
+  border-color: var(--fail);
+  background: var(--fail-dim);
+}
+.stage-node.state-failed .stage-icon {
+  background: var(--fail);
+  color: #2a0a02;
+}
+.stage-node.state-failed .stage-status-label {
+  color: var(--fail);
+}
+
+/* spinning icon while running */
+.stage-node.state-running .stage-icon {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* the "pulse" that travels along the connector — our signature motion */
+.stage-node.connector-active:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--space-md) - 1px);
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 0 8px var(--success);
+  animation: pulse-travel 0.6s ease forwards;
+  z-index: 2;
+}
+@keyframes pulse-travel {
+  from { right: calc(-1 * var(--space-md) - 1px); opacity: 1; }
+  to { right: -2px; opacity: 0; }
+}
+
+/* ===================================================================
+   LOWER GRID — logs + history
+   =================================================================== */
+.lower-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--space-md);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.panel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pending);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.panel-dot.dot-running {
+  background: var(--running);
+  box-shadow: 0 0 6px var(--running);
+  animation: blink 1s ease-in-out infinite;
+}
+.panel-dot.dot-success {
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+}
+.panel-dot.dot-failed {
+  background: var(--fail);
+  box-shadow: 0 0 6px var(--fail);
+}
+@keyframes blink {
+  50% { opacity: 0.4; }
+}
+
+/* TERMINAL */
+.terminal {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: var(--space-md);
+  height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.terminal-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: line-in 0.2s ease;
+}
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.terminal-line.muted { color: var(--text-muted); }
+.terminal-line.ok { color: var(--success); }
+.terminal-line.error { color: var(--fail); }
+.terminal-line.info { color: #79C0FF; }
+
+/* HISTORY TABLE */
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.history-table th {
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.history-table tr:last-child td {
+  border-bottom: none;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-badge.success { background: var(--success-dim); color: var(--success); }
+.status-badge.failed { background: var(--fail-dim); color: var(--fail); }
+
+.history-empty {
+  padding: var(--space-lg);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ===================================================================
+   FOOTER
+   =================================================================== */
+.footer {
+  text-align: center;
+  padding: var(--space-lg);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ===================================================================
+   RESPONSIVE
+   =================================================================== */
+@media (max-width: 800px) {
+  .stage-strip {
+    flex-direction: column;
+  }
+  .stage-node + .stage-node {
+    margin-left: 0;
+    margin-top: var(--space-sm);
+  }
+  .stage-node:not(:last-child)::after,
+  .stage-node.connector-active:not(:last-child)::before {
+    display: none;
+  }
+  .lower-grid {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    padding: var(--space-sm) var(--space-md);
+  }
+  .dashboard {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keyboard focus visibility */
+button:focus-visible {
+  outline: 2px solid var(--success);
+  outline-offset: 2px;
+}
