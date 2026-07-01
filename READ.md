@@ -36,3 +36,11 @@ This dashboard was built to visually demonstrate the CI/CD concepts learned whil
 | Hosting | Vercel |
 
 ## Project structure
+
+## CI/CD Pipeline
+
+This repo contains:
+- A **simulated CI/CD dashboard** (index.html, style.css, script.js) — a frontend demo showing how a pipeline visually works.
+- A **real CI/CD pipeline** (.github/workflows/deploy.yml) using GitHub Actions — automatically validates and deploys this site on every push to `main`.
+
+Live site: https://yourusername.github.io/repo-name/
